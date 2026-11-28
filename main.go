@@ -2,7 +2,9 @@ package main
 
 import (
 	"fmt"
-<<<<<<< HEAD
+	"math/rand"
+	"sync"
+	"time"
 )
 
 const (
@@ -11,67 +13,22 @@ const (
 )
 
 // generateRandomElements generates random elements.
-func generateRandomElements(size int) []int {
-	// ваш код здесь
-}
-
-// maximum returns the maximum number of elements.
-func maximum(data []int) int {
-	// ваш код здесь
-}
-
-// maxChunks returns the maximum number of elements in a chunks.
-func maxChunks(data []int) int {
-	// ваш код здесь
-}
-
-func main() {
-	fmt.Printf("Генерируем %d целых чисел", SIZE)
-	// ваш код здесь
-
-	fmt.Println("Ищем максимальное значение в один поток")
-	// ваш код здесь
-
-	fmt.Printf("Максимальное значение элемента: %d\nВремя поиска: %d ms\n", max, elapsed)
-
-	fmt.Printf("Ищем максимальное значение в %d потоков", CHUNKS)
-	// ваш код здесь
-
-	fmt.Printf("Максимальное значение элемента: %d\nВремя поиска: %d ms\n", max, elapsed)
-=======
-	"math/rand"
-	"sync"
-	"time"
-)
-
-const (
-	// SIZE — количество элементов в большом слайсе.
-	SIZE = 10_000_000
-	// CHUNKS — количество частей, на которые делится слайс в maxChunks.
-	CHUNKS = 8
-)
-
-// maxRandomValue — верхняя граница случайных чисел (включительно).
-// Числа генерируются в диапазоне [1, maxRandomValue], то есть всегда положительные.
-const maxRandomValue = 1_000_000_000
-
-// generateRandomElements возвращает слайс из size случайных целых положительных чисел.
-// Для size <= 0 возвращает пустой слайс (не nil и без паники).
+// Для size <= 0 возвращает nil.
 func generateRandomElements(size int) []int {
 	if size <= 0 {
-		return []int{}
+		return nil
 	}
 
 	elements := make([]int, size)
 	for i := range elements {
-		elements[i] = rand.Intn(maxRandomValue) + 1
+		elements[i] = rand.Int()
 	}
 
 	return elements
 }
 
-// maximum возвращает наибольший элемент слайса.
-// Для пустого слайса возвращает 0, потому что все допустимые данные положительные.
+// maximum returns the maximum number of elements.
+// Для пустого слайса возвращает 0.
 func maximum(data []int) int {
 	if len(data) == 0 {
 		return 0
@@ -87,15 +44,11 @@ func maximum(data []int) int {
 	return maxValue
 }
 
-// maxChunks делит слайс на CHUNKS частей, ищет максимум каждой части
-// в отдельной горутине и возвращает максимум из найденных значений.
+// maxChunks returns the maximum number of elements in a chunks.
+// Слайс делится на CHUNKS частей, максимум каждой части ищется в отдельной горутине.
 func maxChunks(data []int) int {
-	if len(data) == 0 {
-		return 0
-	}
-
-	// Если элементов меньше, чем частей, разбиение бессмысленно:
-	// размер части был бы равен нулю.
+	// Если элементов меньше, чем частей (в том числе слайс пустой),
+	// разбиение бессмысленно: размер части был бы равен нулю.
 	if len(data) < CHUNKS {
 		return maximum(data)
 	}
@@ -126,17 +79,20 @@ func maxChunks(data []int) int {
 }
 
 func main() {
-	fmt.Printf("Генерируем %d целых положительных чисел...\n", SIZE)
+	fmt.Printf("Генерируем %d целых чисел\n", SIZE)
 	data := generateRandomElements(SIZE)
 
+	fmt.Println("Ищем максимальное значение в один поток")
 	start := time.Now()
-	singleThreadResult := maximum(data)
-	singleThreadMicros := time.Since(start).Microseconds()
-	fmt.Printf("Максимальный элемент: %d\nНайден за %d мкс (один поток)\n", singleThreadResult, singleThreadMicros)
+	maxValue := maximum(data)
+	elapsed := time.Since(start).Microseconds()
 
+	fmt.Printf("Максимальное значение элемента: %d\nВремя поиска: %d µs\n", maxValue, elapsed)
+
+	fmt.Printf("Ищем максимальное значение в %d потоков\n", CHUNKS)
 	start = time.Now()
-	chunksResult := maxChunks(data)
-	chunksMicros := time.Since(start).Microseconds()
-	fmt.Printf("Максимальный элемент: %d\nНайден за %d мкс (%d горутин)\n", chunksResult, chunksMicros, CHUNKS)
->>>>>>> first-iteration
+	maxValue = maxChunks(data)
+	elapsed = time.Since(start).Microseconds()
+
+	fmt.Printf("Максимальное значение элемента: %d\nВремя поиска: %d µs\n", maxValue, elapsed)
 }

@@ -1,11 +1,10 @@
 package main
 
-<<<<<<< HEAD
-// Пишите тесты в этом файле
-=======
 import (
 	"math/rand"
 	"testing"
+
+	"github.com/stretchr/testify/assert"
 )
 
 func TestGenerateRandomElements(t *testing.T) {
@@ -24,16 +23,9 @@ func TestGenerateRandomElements(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			got := generateRandomElements(tt.size)
 
-			if got == nil {
-				t.Fatal("ожидался непустой указатель на слайс (пустой слайс допустим), получен nil")
-			}
-			if len(got) != tt.wantSize {
-				t.Fatalf("длина слайса = %d, ожидалось %d", len(got), tt.wantSize)
-			}
-			for i, value := range got {
-				if value <= 0 || value > maxRandomValue {
-					t.Fatalf("элемент %d = %d вне диапазона [1, %d]", i, value, maxRandomValue)
-				}
+			assert.Len(t, got, tt.wantSize)
+			for _, value := range got {
+				assert.GreaterOrEqual(t, value, 0)
 			}
 		})
 	}
@@ -58,9 +50,7 @@ func TestMaximum(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if got := maximum(tt.data); got != tt.want {
-				t.Fatalf("maximum(%v) = %d, ожидалось %d", tt.data, got, tt.want)
-			}
+			assert.Equal(t, tt.want, maximum(tt.data))
 		})
 	}
 }
@@ -79,19 +69,13 @@ func TestMaxChunks(t *testing.T) {
 			}
 			data[position] = 100
 
-			if got := maxChunks(data); got != 100 {
-				t.Fatalf("размер %d, максимум на позиции %d: maxChunks = %d, ожидалось 100", size, position, got)
-			}
+			assert.Equal(t, 100, maxChunks(data), "размер %d, максимум на позиции %d", size, position)
 		}
 	}
 
 	t.Run("пустой слайс", func(t *testing.T) {
-		if got := maxChunks([]int{}); got != 0 {
-			t.Fatalf("maxChunks(пустой) = %d, ожидалось 0", got)
-		}
-		if got := maxChunks(nil); got != 0 {
-			t.Fatalf("maxChunks(nil) = %d, ожидалось 0", got)
-		}
+		assert.Zero(t, maxChunks([]int{}))
+		assert.Zero(t, maxChunks(nil))
 	})
 
 	t.Run("совпадает с maximum на случайных данных", func(t *testing.T) {
@@ -102,9 +86,7 @@ func TestMaxChunks(t *testing.T) {
 				data[i] = random.Intn(1_000_000) + 1
 			}
 
-			if got, want := maxChunks(data), maximum(data); got != want {
-				t.Fatalf("размер %d: maxChunks = %d, maximum = %d", len(data), got, want)
-			}
+			assert.Equal(t, maximum(data), maxChunks(data), "размер %d", len(data))
 		}
 	})
 }
@@ -124,4 +106,3 @@ func BenchmarkMaxChunks(b *testing.B) {
 		maxChunks(data)
 	}
 }
->>>>>>> first-iteration

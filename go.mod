@@ -1,9 +1,7 @@
-<<<<<<< HEAD
 module github.com/Yandex-Practicum/sprint9-final
 
 go 1.24.1
-=======
-module maxfinder
 
-go 1.24
->>>>>>> first-iteration
+require github.com/stretchr/testify v1.12.1
+
+require go.yaml.in/yaml/v3 v3.0.5 // indirect
